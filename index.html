@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRU SYNTH — AI Workforce Orchestration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian-900: #080808;
+      --obsidian-800: #0f0f0f;
+      --obsidian-700: #161616;
+      --obsidian-600: #1e1e1e;
+      --obsidian-500: #2a2a2a;
+      --obsidian-400: #3d3d3d;
+      --obsidian-300: #555;
+      --gold-500: #c9a227;
+      --gold-400: #d4af37;
+      --gold-300: #e2c25a;
+      --gold-200: #f0d878;
+      --gold-glow: rgba(212, 175, 55, 0.15);
+      --gold-glow-strong: rgba(212, 175, 55, 0.3);
+      --text-primary: #f5f1e8;
+      --text-secondary: #9a9080;
+      --text-muted: #5a5548;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--obsidian-900);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212,175,55,0.06);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--gold-500), var(--gold-300));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--obsidian-900);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--gold-400);
+    }
+
+    .nav-cta {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--obsidian-900);
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-300));
+      padding: 8px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212,175,55,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 0%, transparent 100%);
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 100px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--gold-400);
+      background: rgba(212,175,55,0.06);
+      margin-bottom: 32px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-400);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(52px, 8vw, 96px);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title span.gold {
+      background: linear-gradient(135deg, var(--gold-300), var(--gold-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 48px;
+      font-weight: 400;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--obsidian-900);
+      font-weight: 600;
+      font-size: 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(212,175,55,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(212,175,55,0.4);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--obsidian-500);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-500);
+      background: rgba(212,175,55,0.05);
+    }
+
+    /* ── SECTION STYLES ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--gold-500);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .section-desc {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      line-height: 1.7;
+    }
+
+    /* ── DIVIDER ── */
+    .gold-divider {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-500), transparent);
+      margin-bottom: 32px;
+    }
+
+    /* ── ABOUT SECTION ── */
+    .about {
+      padding: 120px 0;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .stat-card {
+      padding: 28px;
+      background: var(--obsidian-700);
+      border: 1px solid var(--obsidian-500);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(212,175,55,0.3);
+      transform: translateY(-2px);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(212,175,55,0.05) 0%, transparent 60%);
+    }
+
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold-300), var(--gold-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── PRODUCTS SECTION ── */
+    .products {
+      padding: 100px 0;
+      background: linear-gradient(to bottom, transparent, var(--obsidian-800) 20%, var(--obsidian-800) 80%, transparent);
+    }
+
+    .products-header {
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .products-header .section-label {
+      display: block;
+    }
+
+    .products-header .section-desc {
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .product-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--obsidian-700);
+      border: 1px solid var(--obsidian-500);
+      border-radius: 16px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .product-card:hover {
+      border-color: rgba(212,175,55,0.35);
+      transform: translateY(-4px);
+    }
+
+    .product-card::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 20px;
+      right: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .product-card:hover::after {
+      opacity: 1;
+    }
+
+    .product-card-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top, rgba(212,175,55,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .product-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+      border: 1px solid rgba(212,175,55,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 22px;
+    }
+
+    .product-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--gold-500);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .product-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .product-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .product-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .product-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .product-features li::before {
+      content: '';
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.1));
+      border: 1px solid rgba(212,175,55,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 8px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works {
+      padding: 120px 0;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 64px;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-500), rgba(212,175,55,0.5), var(--gold-500), transparent);
+      opacity: 0.3;
+    }
+
+    .step {
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--obsidian-700);
+      border: 1px solid rgba(212,175,55,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--gold-400);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── METRICS ── */
+    .metrics {
+      padding: 80px 0;
+      background: var(--obsidian-800);
+      border-top: 1px solid var(--obsidian-500);
+      border-bottom: 1px solid var(--obsidian-500);
+    }
+
+    .metrics-inner {
+      display: flex;
+      justify-content: center;
+      gap: 80px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      text-align: center;
+    }
+
+    .metric-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--gold-200), var(--gold-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      padding: 140px 0;
+      text-align: center;
+    }
+
+    .cta-section .section-title {
+      margin-bottom: 20px;
+    }
+
+    .cta-section .section-desc {
+      margin: 0 auto 40px;
+    }
+
+    .cta-box {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 60px;
+      background: var(--obsidian-700);
+      border: 1px solid rgba(212,175,55,0.15);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+    }
+
+    .cta-box-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .cta-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--gold-400);
+      letter-spacing: 0.05em;
+      padding: 10px 20px;
+      background: rgba(212,175,55,0.08);
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 32px;
+      border: 1px solid rgba(212,175,55,0.15);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--obsidian-500);
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold-400);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--obsidian-900);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--obsidian-400);
+      border-radius: 3px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav {
+        padding: 16px 24px;
+      }
+
+      .hero {
+        padding: 100px 24px 60px;
+      }
+
+      .section-inner {
+        padding: 0 24px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .product-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+      }
+
+      .steps-grid::before {
+        display: none;
+      }
+
+      .metrics-inner {
+        gap: 40px;
+      }
+
+      .cta-box {
+        padding: 40px 24px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+        padding: 32px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <div class="logo-mark">TS</div>
+      <span class="logo-text">TRU SYNTH</span>
+    </div>
+    <div style="display:flex;gap:32px;align-items:center;">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#products" class="nav-link">Products</a>
+      <a href="#how" class="nav-link">How It Works</a>
+      <a href="https://trusynth.com" class="nav-cta" target="_blank">Visit Site ↗</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-glow"></div>
+    <div style="position:relative;z-index:1;">
+      <div class="hero-badge">AI WORKFORCE ORCHESTRATION</div>
+      <h1 class="hero-title">
+        Your operations.<br>
+        <span class="gold">On autopilot.</span>
+      </h1>
+      <p class="hero-subtitle">
+        TRU SYNTH builds autonomous agent infrastructure for enterprises — 
+        deploying AI workforce that handles spend intelligence, compliance, due diligence, 
+        and operations around the clock.
+      </p>
+      <div class="hero-actions">
+        <a href="https://trusynth.com" class="btn-primary" target="_blank">
+          Explore TRU SYNTH ↗
+        </a>
+        <a href="#products" class="btn-secondary">
+          See Products
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS BAR -->
+  <div class="metrics">
+    <div class="metrics-inner">
+      <div class="metric">
+        <div class="metric-value">$2.4M</div>
+        <div class="metric-label">Spend tracked / quarter</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">847</div>
+        <div class="metric-label">Active vendors managed</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">142</div>
+        <div class="metric-label">Agent operations / day</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">24/7</div>
+        <div class="metric-label">Continuous operation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div>
+          <div class="section-label">Who They Are</div>
+          <div class="gold-divider"></div>
+          <h2 class="section-title">Intelligent solutions for modern enterprises</h2>
+          <p class="section-desc">
+            TRU SYNTH is an autonomous agent infrastructure platform that gives enterprises 
+            an AI-powered workforce. Their platform orchestrates intelligent agents that handle 
+            complex business operations — from vendor due diligence and compliance monitoring 
+            to sales outreach and financial ops — running continuously without human intervention.
+          </p>
+          <br>
+          <p class="section-desc">
+            Built for the next era of enterprise operations, TRU SYNTH replaces repetitive 
+            knowledge work with precision AI agents that learn, adapt, and report in real time.
+          </p>
+        </div>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="stat-number">94%</div>
+            <div class="stat-label">Vendor risk coverage rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">$186K</div>
+            <div class="stat-label">Waste detected & flagged</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">SOC 2</div>
+            <div class="stat-label">Compliance automation</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Core AI product suites</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products" id="products">
+    <div class="section-inner">
+      <div class="products-header">
+        <span class="section-label">Core Platform</span>
+        <div class="gold-divider" style="margin:16px auto 20px;"></div>
+        <h2 class="section-title">Three powerful product suites</h2>
+        <p class="section-desc">
+          Each module deploys AI agents that operate autonomously, 
+          report in real time, and integrate across your existing stack.
+        </p>
+      </div>
+
+      <div class="product-cards">
+        <!-- Spend Intelligence -->
+        <div class="product-card">
+          <div class="product-card-bg"></div>
+          <div class="product-icon">💸</div>
+          <div class="product-tag">Spend Intelligence</div>
+          <h3 class="product-name">Spend</h3>
+          <p class="product-desc">
+            Track every supplier, flag every waste. AI-powered visibility 
+            across your entire vendor stack — in real time.
+          </p>
+          <ul class="product-features">
+            <li>Full vendor spend tracking</li>
+            <li>Waste detection & alerting</li>
+            <li>Vendor distribution analysis</li>
+            <li>Quarterly benchmarking</li>
+          </ul>
+        </div>
+
+        <!-- SynthOS -->
+        <div class="product-card">
+          <div class="product-card-bg"></div>
+          <div class="product-icon">🤖</div>
+          <div class="product-tag">Autonomous Operations</div>
+          <h3 class="product-name">SynthOS</h3>
+          <p class="product-desc">
+            Command center for your AI workforce. Orchestrate agents that 
+            handle due diligence, compliance, and vendor ops at scale.
+          </p>
+          <ul class="product-features">
+            <li>Due Diligence Bot for VDR documents</li>
+            <li>SOC 2 compliance automation</li>
+            <li>Vendor risk scoring</li>
+            <li>Automated report generation</li>
+          </ul>
+        </div>
+
+        <!-- Workforce -->
+        <div class="product-card">
+          <div class="product-card-bg"></div>
+          <div class="product-icon">⚡</div>
+          <div class="product-tag">Remote Workforce</div>
+          <h3 class="product-name">Workforce</h3>
+          <p class="product-desc">
+            Sales outreach, content production, competitive intel, and 
+            operations. Your AI team running 24/7 so you don't have to.
+          </p>
+          <ul class="product-features">
+            <li>Sales outreach (847+ prospects)</li>
+            <li>Content writing at scale</li>
+            <li>Competitive intelligence</li>
+            <li>Invoice processing & finance ops</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works" id="how">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-label">The Approach</div>
+        <div class="gold-divider" style="margin:16px auto 20px;"></div>
+        <h2 class="section-title">How TRU SYNTH works</h2>
+        <p class="section-desc" style="margin:0 auto 0;">
+          Deploy autonomous agents across your enterprise operations in four steps.
+        </p>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h4 class="step-title">Connect</h4>
+          <p class="step-desc">Integrate TRU SYNTH with your existing vendor stack, data sources, and workflows.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h4 class="step-title">Configure</h4>
+          <p class="step-desc">Set policies, thresholds, and agent rules through the SynthOS command center.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h4 class="step-title">Orchestrate</h4>
+          <p class="step-desc">AI agents execute tasks autonomously — due diligence, compliance checks, outreach — in real time.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h4 class="step-title">Monitor</h4>
+          <p class="step-desc">Get live activity feeds, flagged anomalies, and structured reports delivered continuously.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="section-inner">
+      <div class="cta-box">
+        <div class="cta-box-bg"></div>
+        <div style="position:relative;z-index:1;">
+          <div class="section-label" style="display:block;margin-bottom:16px;">Get Started</div>
+          <h2 class="section-title">Put your operations<br>on autopilot.</h2>
+          <p class="section-desc" style="margin:0 auto 32px;">
+            TRU SYNTH deploys autonomous AI agents for enterprises that want 
+            to move faster, cut waste, and scale without adding headcount.
+          </p>
+          <div class="cta-url">trusynth.com</div>
+          <br>
+          <div class="hero-actions" style="margin-top:8px;">
+            <a href="https://trusynth.com" class="btn-primary" target="_blank">
+              Visit TRU SYNTH ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">
+      <div class="logo-mark">TS</div>
+      <span class="logo-text">TRU SYNTH</span>
+    </div>
+    <span class="footer-copy">© 2026 TRU SYNTH. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="https://trusynth.com" target="_blank">trusynth.com</a>
+    </div>
+  </footer>
+
+</body>
+</html>
